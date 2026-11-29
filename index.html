@@ -15,7 +15,7 @@
   <meta property="og:url" content="https://theostudios.com.br/">
   <meta property="og:title" content="Diário de Ideias — Uma criação THEO STUDIOS">
   <meta property="og:description" content="Toda grande invenção começa com uma pequena ideia. Um laboratório de imaginação de 80 páginas para pequenos inventores de 7 a 12 anos.">
-  <meta property="og:image" content="https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=1200&auto=format&fit=crop">
+  <meta property="og:image" content="https://teo23gpt.github.io/diario-de-ideias-site/assets/capa-diario-de-ideias.jpg">
 
   <!-- Tailwind CSS CDN para Produção Web -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -53,10 +53,10 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
 
-  <!-- Faixa de Aviso de Lançamento -->
+  <!-- Faixa de Aviso de Pré-Venda -->
   <div class="bg-indigo-900 text-indigo-100 text-xs sm:text-sm py-2 px-4 text-center font-medium shadow-inner flex items-center justify-center gap-2">
     <span>🎉</span>
-    <span><strong>Edição Limitada de Lançamento:</strong> Frete Grátis para todo o Brasil + Cartela de 14 Adesivos Inclusa!</span>
+    <span><strong>1ª Tiragem Piloto em Produção:</strong> Entre na Lista de Espera VIP e garanta condições de lançamento + Cartela de 14 Adesivos!</span>
   </div>
 
   <!-- Cabeçalho de Navegação -->
@@ -81,7 +81,7 @@
 
       <div class="flex items-center gap-3">
         <a href="#comprar" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs sm:text-sm hover:bg-indigo-700 transition shadow-md shadow-indigo-600/20 transform hover:-translate-y-0.5">
-          Garantir Meu Livro
+          Entrar na Lista VIP
         </a>
       </div>
     </div>
@@ -103,40 +103,47 @@
 
     <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
       <a href="#comprar" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-indigo-600 text-white font-extrabold text-base shadow-xl shadow-indigo-600/30 hover:bg-indigo-700 transition transform hover:-translate-y-0.5">
-        Quero o Kit do Pequeno Inventor 🚀
+        Reservar na Lista de Espera 🚀
       </a>
       <a href="app.html" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold text-base hover:bg-slate-50 transition shadow-sm flex items-center justify-center gap-2">
         <span>🎮</span> Experimentar no Navegador
       </a>
     </div>
 
-    <!-- Product Card Visual Mockup -->
-    <div class="pt-6 sm:pt-10">
-      <div class="p-6 sm:p-10 rounded-3xl bg-gradient-to-br from-indigo-50/80 via-white to-amber-50/30 border border-indigo-100 shadow-2xl max-w-3xl mx-auto text-left relative overflow-hidden">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 items-center">
-          <div class="sm:col-span-2 space-y-3">
-            <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">O que seu filho vai receber:</span>
-            <h3 class="text-2xl font-black text-slate-900">Kit Oficial do Pequeno Inventor (Vol. 1)</h3>
+    <!-- Product Card Visual Mockup com Capa Oficial -->
+    <div id="o-que-vem" class="pt-6 sm:pt-10">
+      <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-indigo-50/80 via-white to-amber-50/30 border border-indigo-100 shadow-2xl max-w-4xl mx-auto text-left relative overflow-hidden">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center">
+          <div class="md:col-span-5">
+            <img src="assets/capa-diario-de-ideias.jpg" alt="Capa oficial e cartela de adesivos do Diário de Ideias — THEO STUDIOS" class="w-full rounded-2xl shadow-lg border border-indigo-100/80 object-cover aspect-[4/3]" />
+          </div>
+          <div class="md:col-span-7 space-y-4">
+            <div>
+              <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">O que seu filho vai receber:</span>
+              <h3 class="text-2xl font-black text-slate-900 mt-0.5">Kit Oficial do Pequeno Inventor (Vol. 1)</h3>
+            </div>
             <ul class="text-xs sm:text-sm text-slate-600 space-y-2.5">
-              <li class="flex items-center gap-2">
-                <span class="text-emerald-500 font-bold">✓</span> <strong>Livro Físico Capa Dura (80 páginas):</strong> Papel encorpado 120g que não vaza canetinha hidrocor.
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">✓</span> <span><strong>Livro Físico Capa Dura (80 páginas):</strong> Papel encorpado 120g que não vaza canetinha hidrocor.</span>
               </li>
-              <li class="flex items-center gap-2">
-                <span class="text-emerald-500 font-bold">✓</span> <strong>Cartela com 14 Adesivos Brilhantes:</strong> Selos de mérito lúdico sem ranking.
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">✓</span> <span><strong>Cartela com 14 Adesivos Brilhantes:</strong> Selos de mérito lúdico sem ranking ou pressão.</span>
               </li>
-              <li class="flex items-center gap-2">
-                <span class="text-emerald-500 font-bold">✓</span> <strong>Chave Digital Familiar (12 meses):</strong> Backup privado em PDF para fotos e áudios das criações.
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">✓</span> <span><strong>Chave Digital Familiar (12 meses):</strong> Backup privado em PDF para fotos e áudios das criações.</span>
               </li>
-              <li class="flex items-center gap-2">
-                <span class="text-emerald-500 font-bold">✓</span> <strong>Diploma de Grande Realizador:</strong> Consagração oficial assinada pelo Theo.
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">✓</span> <span><strong>Diploma de Grande Realizador:</strong> Consagração oficial assinada pelo Theo.</span>
               </li>
             </ul>
-          </div>
-          <div class="p-5 rounded-2xl bg-indigo-600 text-white text-center shadow-lg space-y-1 sm:self-center">
-            <span class="text-xs uppercase font-bold text-indigo-200 tracking-wider">Preço de Estreia</span>
-            <div class="text-3xl sm:text-4xl font-black">R$ 97</div>
-            <span class="text-[11px] text-indigo-200 font-medium block">ou 12x de R$ 9,90</span>
-            <span class="text-[10px] bg-amber-500 text-white font-black px-2 py-0.5 rounded-full inline-block mt-1">FRETE GRÁTIS</span>
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <div class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-black text-lg shadow-sm">
+                R$ 97 <span class="text-xs font-medium text-indigo-200">valor de estreia</span>
+              </div>
+              <span class="text-xs font-bold text-amber-700 bg-amber-100 px-3 py-1.5 rounded-xl border border-amber-200">
+                🚚 Frete Grátis na Pré-venda
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -252,40 +259,84 @@
     </div>
   </section>
 
-  <!-- Pricing Offer Section -->
+  <!-- Waitlist / Pre-sale Offer Section -->
   <section id="comprar" class="max-w-4xl mx-auto py-16 sm:py-24 px-4 sm:px-6 text-center space-y-8">
     <div class="space-y-2">
-      <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Garanta Já o Seu Exemplar</span>
-      <h2 class="text-3xl sm:text-4xl font-black text-slate-900">Abra as Portas do Laboratório Hoje</h2>
+      <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Pré-venda & 1ª Tiragem Piloto</span>
+      <h2 class="text-3xl sm:text-4xl font-black text-slate-900">Garanta Sua Vaga na Lista de Espera VIP</h2>
+      <p class="text-sm text-slate-600 max-w-xl mx-auto">
+        Estamos finalizando a 1ª tiragem impressa do Diário de Ideias. Cadastre-se abaixo para ser avisado em primeira mão com condições especiais de lançamento.
+      </p>
     </div>
 
-    <div class="p-8 sm:p-12 rounded-3xl bg-white border-2 border-indigo-600 shadow-2xl max-w-lg mx-auto space-y-6 relative">
-      <div class="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-amber-500 text-white text-xs font-black uppercase tracking-wider shadow">
-        Edição Limitada de Estreia
+    <div class="p-8 sm:p-10 rounded-3xl bg-white border-2 border-indigo-600 shadow-2xl max-w-xl mx-auto space-y-6 relative text-left">
+      <div class="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-amber-500 text-white text-xs font-black uppercase tracking-wider shadow whitespace-nowrap">
+        Lista VIP • Sem Compromisso de Pagamento Agora
       </div>
 
-      <div class="space-y-1">
-        <span class="text-xs text-slate-400 line-through">De R$ 149,00</span>
-        <div class="text-4xl sm:text-5xl font-black text-slate-900">R$ 97<span class="text-lg font-bold text-slate-500">,00</span></div>
-        <span class="text-xs text-indigo-600 font-bold block">ou 12x de R$ 9,90 no cartão de crédito</span>
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100">
+        <div>
+          <span class="text-xs text-slate-400 line-through block">Valor previsto de capa: R$ 149,00</span>
+          <div class="text-3xl sm:text-4xl font-black text-slate-900">R$ 97<span class="text-base font-bold text-slate-500">,00 na pré-venda</span></div>
+        </div>
+        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
+          ✓ Frete Grátis + 14 Adesivos
+        </span>
       </div>
 
-      <ul class="text-xs sm:text-sm text-left text-slate-600 space-y-3 py-4 border-y border-slate-100">
-        <li class="flex items-center gap-2">✅ <strong>Livro Físico Capa Dura (80 páginas em papel nobre 120g)</strong></li>
-        <li class="flex items-center gap-2">✅ <strong>Cartela Oficial com 14 Adesivos de Conquistas</strong></li>
-        <li class="flex items-center gap-2">✅ <strong>Diploma Oficial de "Grande Realizador"</strong></li>
-        <li class="flex items-center gap-2">✅ <strong>Chave Digital para 12 Meses de Acesso Familiar</strong></li>
-        <li class="flex items-center gap-2">✅ <strong>Frete Grátis com Código de Rastreamento</strong></li>
-        <li class="flex items-center gap-2">✅ <strong>Garantia Incondicional de 30 Dias</strong></li>
-      </ul>
+      <!-- Formulário de Lista de Espera -->
+      <form id="waitlistForm" class="space-y-4">
+        <div class="space-y-1">
+          <label for="parentName" class="text-xs font-bold text-slate-700">Nome do Responsável *</label>
+          <input id="parentName" name="parentName" type="text" required placeholder="Ex.: Ana Paula Silva" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+        </div>
 
-      <!-- Botão de Ação / Checkout -->
-      <div class="space-y-3">
-        <a id="btnCheckout" href="https://wa.me/5561999999999?text=Ol%C3%A1!%20Quero%20adquirir%20o%20Kit%20do%20Di%C3%A1rio%20de%20Ideias%20da%20THEO%20STUDIOS!" target="_blank" class="block w-full py-4 rounded-2xl bg-indigo-600 text-white font-extrabold text-base shadow-xl shadow-indigo-600/30 hover:bg-indigo-700 transition transform hover:-translate-y-0.5">
-          Comprar Agora com Frete Grátis 🚚
-        </a>
-        <span class="text-[11px] text-slate-400 block">🔒 Pagamento Seguro via PIX ou Cartão com Envio Imediato</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label for="contactEmail" class="text-xs font-bold text-slate-700">E-mail para aviso *</label>
+            <input id="contactEmail" name="contactEmail" type="email" required placeholder="voce@exemplo.com" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+          </div>
+          <div class="space-y-1">
+            <label for="contactWhatsapp" class="text-xs font-bold text-slate-700">WhatsApp com DDD (opcional)</label>
+            <input id="contactWhatsapp" name="contactWhatsapp" type="tel" placeholder="(61) 99999-9999" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label for="childAge" class="text-xs font-bold text-slate-700">Idade da criança</label>
+          <select id="childAge" name="childAge" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+            <option value="6 anos ou menos">6 anos ou menos</option>
+            <option value="7 a 9 anos" selected>7 a 9 anos</option>
+            <option value="10 a 12 anos">10 a 12 anos</option>
+            <option value="Mais de 12 anos">Mais de 12 anos</option>
+          </select>
+        </div>
+
+        <label class="flex items-start gap-2.5 text-xs text-slate-500 cursor-pointer pt-1">
+          <input id="lgpdConsent" type="checkbox" required class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+          <span>Concordo em receber apenas o aviso de abertura da pré-venda do Diário de Ideias (sem spam, conforme a LGPD).</span>
+        </label>
+
+        <button id="submitWaitlistBtn" type="submit" class="w-full py-4 rounded-2xl bg-indigo-600 text-white font-extrabold text-base shadow-xl shadow-indigo-600/30 hover:bg-indigo-700 transition transform hover:-translate-y-0.5">
+          Entrar na Lista de Espera VIP 🚀
+        </button>
+      </form>
+
+      <!-- Estado de Confirmação -->
+      <div id="waitlistSuccess" class="hidden p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-2 text-center">
+        <div class="text-3xl">🎉</div>
+        <h4 class="font-extrabold text-base">Pré-reserva registrada com sucesso!</h4>
+        <p class="text-xs text-emerald-800 leading-relaxed" id="waitlistSuccessMsg">
+          Obrigado por se inscrever! Assim que os exemplares da 1ª tiragem estiverem prontos, entraremos em contato.
+        </p>
+        <div class="pt-2">
+          <a href="app.html" class="inline-block px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+            Enquanto isso, teste o Protótipo Online →
+          </a>
+        </div>
       </div>
+
+      <span class="text-[11px] text-slate-400 block text-center">🔒 Seus dados são usados exclusivamente para o aviso de lançamento da THEO STUDIOS.</span>
     </div>
   </section>
 
@@ -304,7 +355,7 @@
       </div>
       <div class="p-4 rounded-xl bg-white border border-slate-200">
         <strong class="block text-slate-900 mb-1">E se meu filho não se interessar?</strong>
-        <p class="text-slate-600">Você tem 30 dias de garantia incondicional. Se a criança não se apaixonar pelo diário, devolvemos 100% do valor pago sem burocracias.</p>
+        <p class="text-slate-600">Você tem 30 dias de garantia incondicional na compra oficial. Se a criança não se apaixonar pelo diário, devolvemos 100% do valor pago sem burocracias.</p>
       </div>
     </div>
   </section>
@@ -320,5 +371,52 @@
     <p class="text-slate-500 pt-2">© 2026 THEO STUDIOS Brasil. Todos os direitos reservados. Em conformidade com a LGPD e o ECA Digital.</p>
   </footer>
 
+  <script>
+    // Configuração opcional: cole aqui sua URL do Formspree / Google Apps Script / Webhook para receber os leads por e-mail ou planilha
+    const WAITLIST_ENDPOINT = "";
+
+    const form = document.getElementById('waitlistForm');
+    const successBox = document.getElementById('waitlistSuccess');
+    const successMsg = document.getElementById('waitlistSuccessMsg');
+    const submitBtn = document.getElementById('submitWaitlistBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        nome: document.getElementById('parentName').value.trim(),
+        email: document.getElementById('contactEmail').value.trim(),
+        whatsapp: document.getElementById('contactWhatsapp').value.trim(),
+        idadeCrianca: document.getElementById('childAge').value,
+        data: new Date().toISOString()
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Registrando...';
+
+      try {
+        if (WAITLIST_ENDPOINT) {
+          const res = await fetch(WAITLIST_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('Falha no envio');
+        } else {
+          // Salva localmente como fallback enquanto o endpoint não é conectado
+          const leads = JSON.parse(localStorage.getItem('theo_waitlist_leads') || '[]');
+          leads.push(payload);
+          localStorage.setItem('theo_waitlist_leads', JSON.stringify(leads));
+        }
+
+        form.classList.add('hidden');
+        successBox.classList.remove('hidden');
+        successMsg.innerText = `Obrigado, ${payload.nome}! Registramos o interesse para ${payload.idadeCrianca} (${payload.email}). Avisaremos assim que a 1ª tiragem abrir.`;
+      } catch (err) {
+        alert('Não foi possível enviar agora. Verifique sua conexão e tente novamente.');
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Entrar na Lista de Espera VIP 🚀';
+      }
+    });
+  </script>
 </body>
 </html>
