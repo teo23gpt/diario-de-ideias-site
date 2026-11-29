@@ -1,0 +1,17 @@
+{
+  "name": "Diário de Ideias — THEO STUDIOS",
+  "short_name": "Diário de Ideias",
+  "description": "Laboratório de imaginação para crianças registrarem, conectarem e retomarem suas ideias com privacidade familiar.",
+  "start_url": "./app.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./assets/capa-diario-de-ideias.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

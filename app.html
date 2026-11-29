@@ -3,162 +3,159 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Diário de Ideias — THEO STUDIOS</title>
+  <title>Diário de Ideias (PWA) — THEO STUDIOS</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#4f46e5">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --primary: #6366f1;
-      --primary-hover: #4f46e5;
-      --accent: #f59e0b;
-      --card-bg: #ffffff;
-      --bg-page: #f8fafc;
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --card-bg: #1e293b;
-        --bg-page: #0f172a;
-      }
-    }
+    .print-only { display: none; }
   </style>
 </head>
-<body class="bg-[var(--bg-page)] text-[var(--foreground)] min-h-screen font-sans antialiased p-4 sm:p-6">
-  <div class="max-w-4xl mx-auto space-y-6">
-    
-    <!-- Top Header / Bar -->
-    
-<div class="pb-2 flex justify-between items-center">
-  <a href="index.html" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
-    ← Voltar para a Página do Diário
-  </a>
-  <span class="text-[11px] text-slate-500 font-medium">Demonstração Interativa THEO STUDIOS</span>
-</div>
-<header class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-[var(--card)] border border-[var(--card-border)] shadow-sm">
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans antialiased p-3 sm:p-6">
+  <div class="max-w-4xl mx-auto space-y-5 no-print">
+
+    <!-- Top Utility Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <a href="index.html" class="font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+        ← Voltar para a Página do Livro
+      </a>
+      <div class="flex items-center gap-2">
+        <span id="networkBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">● Online</span>
+        <span class="text-slate-500 font-medium">MVP PWA • LGPD & ECA Digital</span>
+      </div>
+    </div>
+
+    <!-- Main App Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
       <div class="flex items-center gap-3">
-        <span class="text-3xl">🚀</span>
+        <span class="text-3xl" id="activeAvatar">🚀</span>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-xl font-bold tracking-tight text-[var(--foreground)]">Diário de Ideias</h1>
-            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20">THEO STUDIOS</span>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Diário de Ideias</h1>
+            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 border border-amber-500/20">THEO STUDIOS</span>
           </div>
-          <p class="text-xs text-[var(--muted-foreground)]">O lugar onde minhas ideias ganham vida • Volume 1 (80 págs)</p>
+          <p class="text-xs text-slate-500" id="headerSubtitle">Carregando perfil...</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openPrivacyModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          👀 Quem vê minhas ideias?
+        </button>
         <button id="btnKidMode" onclick="setMode('kid')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition">
           🧒 Espaço do Inventor
         </button>
-        <button id="btnParentMode" onclick="setMode('parent')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
-          🛡️ Área dos Pais
+        <button id="btnParentMode" onclick="setMode('parent')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">
+          🛡️ Área do Responsável
         </button>
       </div>
     </header>
 
-    <!-- KID MODE VIEWS -->
-    <main id="kidView" class="space-y-6">
-      
-      <!-- Nav Tabs for Kids -->
-      <nav class="flex gap-2 overflow-x-auto pb-1 text-sm font-medium">
-        <button onclick="switchTab('ideas')" id="tab-ideas" class="tab-btn px-4 py-2 rounded-xl bg-indigo-600 text-white shadow-sm whitespace-nowrap">
-          💡 Minhas Ideias (<span id="ideasCount">3</span>)
+    <!-- Offline Warning Banner -->
+    <div id="offlineBanner" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium flex items-center gap-2">
+      <span>⚠️</span>
+      <span>Você está sem internet. Novas ideias ficam marcadas como <strong>"Aguardando conexão"</strong> localmente até voltar a ficar online.</span>
+    </div>
+
+    <!-- KID MODE -->
+    <main id="kidView" class="space-y-5">
+      <!-- 3 Entradas Principais + Guardar + Baú -->
+      <nav class="flex gap-2 overflow-x-auto pb-1 text-xs sm:text-sm font-semibold">
+        <button onclick="switchTab('ideas')" id="tab-ideas" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white shadow-sm whitespace-nowrap">
+          💡 Minhas ideias (<span id="ideasCount">0</span>)
         </button>
-        <button onclick="switchTab('new')" id="tab-new" class="tab-btn px-4 py-2 rounded-xl bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap">
-          ✨ Guardar Nova Ideia
+        <button onclick="switchTab('new')" id="tab-new" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white shadow-sm whitespace-nowrap">
+          ✨ Guardar uma ideia
         </button>
-        <button onclick="switchTab('connect')" id="tab-connect" class="tab-btn px-4 py-2 rounded-xl bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap">
-          🧬 Juntar Ideias
+        <button onclick="switchTab('connect')" id="tab-connect" class="px-4 py-2.5 rounded-xl bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 whitespace-nowrap">
+          🧬 Juntar ideias
         </button>
-        <button onclick="switchTab('continue')" id="tab-continue" class="tab-btn px-4 py-2 rounded-xl bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap">
-          ⏳ Quero Continuar
+        <button onclick="switchTab('continue')" id="tab-continue" class="px-4 py-2.5 rounded-xl bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 whitespace-nowrap">
+          ⏳ Quero continuar
         </button>
-        <button onclick="switchTab('vault')" id="tab-vault" class="tab-btn px-4 py-2 rounded-xl bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap">
-          🗝️ Baú & Conquistas
+        <button onclick="switchTab('map')" id="tab-map" class="px-4 py-2.5 rounded-xl bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 whitespace-nowrap">
+          🗺️ Meu mapa
         </button>
       </nav>
 
-      <!-- TAB 1: Minhas Ideias -->
+      <!-- TAB: Minhas Ideias + Busca -->
       <section id="panel-ideas" class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="ideasList">
-          <!-- Populated by JS -->
+        <div class="flex flex-wrap gap-2">
+          <input id="searchInput" oninput="renderIdeas()" type="text" placeholder="🔍 Buscar por nome, página ou tipo..." class="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <select id="filterType" onchange="renderIdeas()" class="px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm">
+            <option value="">Todos os tipos</option>
+            <option value="🤖 Invenção">🤖 Invenção</option>
+            <option value="📖 História">📖 História</option>
+            <option value="🎮 Jogo">🎮 Jogo</option>
+            <option value="🧪 Experiência">🧪 Experiência</option>
+            <option value="🌟 Algo Maluco">🌟 Algo Maluco</option>
+          </select>
         </div>
+
+        <div id="ideasList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- TAB 2: Guardar Ideia (Formulário do Pequeno Inventor) -->
-      <section id="panel-new" class="hidden space-y-4">
-        <div class="p-6 rounded-2xl bg-[var(--card)] border border-[var(--card-border)] shadow-sm space-y-5">
-          <div class="border-b border-[var(--card-border)] pb-3">
-            <h2 class="text-lg font-bold flex items-center gap-2">
-              <span>📝</span> Ficha do Pequeno Inventor
-            </h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Escreva, desenhe ou grave antes de esquecer. Você pode completar depois!</p>
+      <!-- TAB: Guardar uma Ideia -->
+      <section id="panel-new" class="hidden">
+        <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-lg font-bold flex items-center gap-2">📝 Guardar uma ideia</h2>
+            <p class="text-xs text-slate-500">Salve primeiro e complete quando quiser. Nome e página física são opcionais!</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="sm:col-span-2 space-y-1">
-              <label class="text-xs font-semibold text-[var(--foreground)]">Qual é o nome da sua ideia?</label>
-              <input id="inputTitle" type="text" placeholder="Ex.: Robô que organiza meu quarto" class="w-full px-3 py-2 rounded-xl bg-[var(--bg-page)] border border-[var(--card-border)] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <label class="text-xs font-bold text-slate-700">Nome da ideia (opcional)</label>
+              <input id="inputTitle" type="text" placeholder="Ex.: Robô que organiza meu quarto" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
             <div class="space-y-1">
-              <label class="text-xs font-semibold text-[var(--foreground)]">Página no Livro Físico (opcional)</label>
-              <input id="inputPage" type="number" min="1" max="80" placeholder="Pág. 12" class="w-full px-3 py-2 rounded-xl bg-[var(--bg-page)] border border-[var(--card-border)] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <label class="text-xs font-bold text-slate-700">Página no livro (opcional)</label>
+              <input id="inputPage" type="number" min="1" max="80" placeholder="Ex.: 12 (ou deixe vazio)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
           </div>
 
-          <!-- Tipo de Ideia -->
           <div class="space-y-2">
-            <label class="text-xs font-semibold text-[var(--foreground)]">Que tipo de ideia é essa?</label>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="typeSelector">
-              <button type="button" onclick="selectType('🤖 Invenção')" class="type-opt p-2.5 rounded-xl border border-[var(--card-border)] bg-[var(--bg-page)] text-xs text-center font-medium hover:border-indigo-500 transition">
-                <span class="block text-xl mb-1">🤖</span> Invenção
-              </button>
-              <button type="button" onclick="selectType('📖 História')" class="type-opt p-2.5 rounded-xl border border-[var(--card-border)] bg-[var(--bg-page)] text-xs text-center font-medium hover:border-indigo-500 transition">
-                <span class="block text-xl mb-1">📖</span> História
-              </button>
-              <button type="button" onclick="selectType('🎮 Jogo')" class="type-opt p-2.5 rounded-xl border border-[var(--card-border)] bg-[var(--bg-page)] text-xs text-center font-medium hover:border-indigo-500 transition">
-                <span class="block text-xl mb-1">🎮</span> Jogo
-              </button>
-              <button type="button" onclick="selectType('🧪 Experiência')" class="type-opt p-2.5 rounded-xl border border-[var(--card-border)] bg-[var(--bg-page)] text-xs text-center font-medium hover:border-indigo-500 transition">
-                <span class="block text-xl mb-1">🧪</span> Experiência
-              </button>
-              <button type="button" onclick="selectType('🌟 Maluca')" class="type-opt p-2.5 rounded-xl border border-[var(--card-border)] bg-[var(--bg-page)] text-xs text-center font-medium hover:border-indigo-500 transition">
-                <span class="block text-xl mb-1">🌟</span> Algo Maluco
-              </button>
+            <label class="text-xs font-bold text-slate-700">Tipo de ideia</label>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <button type="button" onclick="selectType('🤖 Invenção')" class="type-opt p-2.5 rounded-xl border border-indigo-600 bg-indigo-50 text-indigo-700 text-xs text-center font-semibold">🤖 Invenção</button>
+              <button type="button" onclick="selectType('📖 História')" class="type-opt p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-center font-semibold">📖 História</button>
+              <button type="button" onclick="selectType('🎮 Jogo')" class="type-opt p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-center font-semibold">🎮 Jogo</button>
+              <button type="button" onclick="selectType('🧪 Experiência')" class="type-opt p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-center font-semibold">🧪 Experiência</button>
+              <button type="button" onclick="selectType('🌟 Algo Maluco')" class="type-opt p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-center font-semibold">🌟 Algo Maluco</button>
             </div>
           </div>
 
-          <!-- Como Funciona -->
           <div class="space-y-1">
-            <label class="text-xs font-semibold text-[var(--foreground)]">Como funciona a sua ideia? (Vale imaginar qualquer coisa!)</label>
-            <textarea id="inputDesc" rows="3" placeholder="Ele usa esteiras de brinquedo, tem um sensor de meias perdidas e fala piadas..." class="w-full px-3 py-2 rounded-xl bg-[var(--bg-page)] border border-[var(--card-border)] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <label class="text-xs font-bold text-slate-700">Como funciona? (opcional)</label>
+            <textarea id="inputDesc" rows="3" placeholder="Escreva do seu jeito ou tire uma foto da página do livro..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           </div>
 
-          <!-- Foto ou Desenho e Áudio -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-[var(--card-border)]">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
             <div class="space-y-2">
-              <span class="text-xs font-semibold block">📸 Foto da Página ou Desenho</span>
-              <label class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-[var(--card-border)] rounded-xl cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-950/20 transition">
-                <span class="text-2xl mb-1">📷</span>
-                <span class="text-xs text-[var(--muted-foreground)] text-center">Tirar foto do livro físico</span>
-                <input type="file" accept="image/*" class="hidden" onchange="alert('Foto anexada com sucesso ao registro local!')">
-              </label>
+              <span class="text-xs font-bold block text-slate-700">📸 Foto da Página ou Desenho (Máx. 5 MB)</span>
+              <input id="inputPhoto" type="file" accept="image/*" onchange="handlePhotoPreview(event)" class="text-xs w-full text-slate-600" />
+              <img id="photoPreview" class="hidden w-full h-32 object-cover rounded-xl border border-slate-200 mt-2" alt="Prévia da foto" />
             </div>
             <div class="space-y-2">
-              <span class="text-xs font-semibold block">🎙️ Gravar Explicacão Rápida</span>
-              <button type="button" onclick="simulateVoiceRecord()" id="btnVoice" class="w-full py-4 px-3 rounded-xl bg-[var(--card)] border border-[var(--card-border)] flex items-center justify-center gap-2 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-rose-600 transition">
-                <span>🔴</span> <span class="text-xs font-semibold" id="voiceText">Gravar áudio de 30 segundos</span>
-              </button>
-              <p class="text-[11px] text-[var(--muted-foreground)] text-center">Fale com suas palavras o que a sua invenção faz!</p>
+              <span class="text-xs font-bold block text-slate-700">📦 Onde deixei os materiais? (Pista)</span>
+              <input id="inputMaterials" type="text" placeholder="Ex.: Caixa de sapato debaixo da cama" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs" />
+              <span class="text-[11px] text-slate-500 block">Ajuda você a retomar o projeto depois sem procurar pela casa.</span>
             </div>
           </div>
 
-          <!-- Primeiro Passo e Fase -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="space-y-1">
-              <label class="text-xs font-semibold text-[var(--foreground)]">Qual será o meu primeiro passo?</label>
-              <input id="inputNextStep" type="text" placeholder="Ex.: Juntar 3 caixas de papelão e fita crepe" class="w-full px-3 py-2 rounded-xl bg-[var(--bg-page)] border border-[var(--card-border)] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <label class="text-xs font-bold text-slate-700">Qual será o meu primeiro / próximo passo?</label>
+              <input id="inputNextStep" type="text" placeholder="Ex.: Desenhar o painel de controle" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
             </div>
             <div class="space-y-1">
-              <label class="text-xs font-semibold text-[var(--foreground)]">Em que fase estou?</label>
-              <select id="inputStatus" class="w-full px-3 py-2 rounded-xl bg-[var(--bg-page)] border border-[var(--card-border)] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <label class="text-xs font-bold text-slate-700">Em que fase estou?</label>
+              <select id="inputStatus" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
                 <option value="💡 Tive a ideia">💡 Tive a ideia</option>
                 <option value="📝 Estou planejando">📝 Estou planejando</option>
                 <option value="🛠️ Estou construindo">🛠️ Estou construindo</option>
@@ -168,280 +165,659 @@
             </div>
           </div>
 
-          <div class="flex items-center justify-end gap-3 pt-3 border-t border-[var(--card-border)]">
-            <button type="button" onclick="switchTab('ideas')" class="px-4 py-2 rounded-xl text-xs font-semibold text-[var(--muted-foreground)] hover:bg-slate-100 dark:hover:bg-slate-800">
-              Cancelar
-            </button>
-            <button type="button" onclick="saveIdea()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition flex items-center gap-2">
-              <span>💾</span> Salvar Ideia no Diário
-            </button>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="switchTab('ideas')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+            <button type="button" onclick="saveIdea()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow hover:bg-indigo-700">💾 Guardar Ideia</button>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: Juntar Ideias -->
-      <section id="panel-connect" class="hidden space-y-4">
-        <div class="p-6 rounded-2xl bg-[var(--card)] border border-[var(--card-border)] shadow-sm space-y-5">
+      <!-- TAB: Juntar Ideias -->
+      <section id="panel-connect" class="hidden">
+        <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-5">
           <div>
-            <h2 class="text-lg font-bold flex items-center gap-2">
-              <span>🧬</span> Laboratório de Fusão: Juntar 2 Ideias
-            </h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Quando duas boas ideias se encontram, nasce uma invenção ainda mais incrível!</p>
+            <h2 class="text-lg font-bold flex items-center gap-2">🧬 Juntar Ideias</h2>
+            <p class="text-xs text-slate-500">Escolha duas ideias e diga se elas apenas combinam ou se deram origem a uma nova criação.</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="p-4 rounded-xl border border-[var(--card-border)] bg-[var(--bg-page)] space-y-2">
-              <label class="text-xs font-bold text-indigo-500">Ideia 1:</label>
-              <select id="selectIdea1" class="w-full p-2 text-xs rounded-lg border border-[var(--card-border)] bg-[var(--card)]">
-                <option value="Castelo de Papelão">🏰 Castelo de Papelão (Pág. 4)</option>
-                <option value="Detector de Monstros">👾 Detector de Monstros (Pág. 12)</option>
-              </select>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1.5">
+              <label class="text-xs font-bold text-indigo-600">Ideia 1:</label>
+              <select id="selectIdea1" class="w-full p-2.5 text-xs rounded-lg border border-slate-200 bg-white"></select>
             </div>
-            <div class="p-4 rounded-xl border border-[var(--card-border)] bg-[var(--bg-page)] space-y-2">
-              <label class="text-xs font-bold text-amber-500">Ideia 2:</label>
-              <select id="selectIdea2" class="w-full p-2 text-xs rounded-lg border border-[var(--card-border)] bg-[var(--card)]">
-                <option value="Jogo de Pistas Secretas">🗺️ Jogo de Pistas Secretas (Pág. 18)</option>
-                <option value="Detector de Monstros">👾 Detector de Monstros (Pág. 12)</option>
-              </select>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1.5">
+              <label class="text-xs font-bold text-amber-600">Ideia 2:</label>
+              <select id="selectIdea2" class="w-full p-2.5 text-xs rounded-lg border border-slate-200 bg-white"></select>
             </div>
           </div>
 
           <div class="space-y-2">
-            <label class="text-xs font-semibold">O que você quer trazer de cada uma delas?</label>
-            <input id="inputFusionDesc" type="text" placeholder="Ex.: A estrutura do Castelo com as armadilhas e pistas do Jogo Secreto!" class="w-full px-3 py-2 rounded-xl bg-[var(--bg-page)] border border-[var(--card-border)] text-sm">
+            <label class="text-xs font-bold text-slate-700">Tipo de ligação:</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <label class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-start gap-2 cursor-pointer">
+                <input type="radio" name="relType" value="deu_origem_a" checked class="mt-0.5 text-indigo-600">
+                <span><strong>💥 Deu origem a uma nova ideia:</strong> Cria uma 3ª ideia separada preservando as duas origens intactas.</span>
+              </label>
+              <label class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-start gap-2 cursor-pointer">
+                <input type="radio" name="relType" value="combina_com" class="mt-0.5 text-indigo-600">
+                <span><strong>🔗 Apenas combina com:</strong> Registra uma associação interessante entre as duas ideias no seu mapa.</span>
+              </label>
+            </div>
           </div>
 
-          <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-400">
-            💡 <strong>Regra de Ouro do Inventor:</strong> Suas ideias originais continuam salvas no diário! A nova invenção ganha sua própria página especial.
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Qual detalhe quero trazer de cada uma?</label>
+            <input id="inputFusionDetail" type="text" placeholder="Ex.: As passagens secretas do castelo com as pistas do jogo!" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
           </div>
 
-          <button onclick="fuseIdeas()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-amber-500 text-white font-bold text-xs shadow-md hover:opacity-95 transition">
-            ✨ Criar Super Ideia Combinada!
+          <div id="newIdeaNameWrap" class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Nome da nova criação derivada:</label>
+            <input id="inputFusionTitle" type="text" placeholder="Ex.: Castelo do Mistério" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+          </div>
+
+          <button onclick="connectIdeas()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow hover:bg-indigo-700 transition">
+            ✨ Registrar Encontro de Ideias
           </button>
         </div>
       </section>
 
-      <!-- TAB 4: Quero Continuar -->
+      <!-- TAB: Quero Continuar -->
       <section id="panel-continue" class="hidden space-y-4">
-        <div class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--card-border)]">
-          <h2 class="text-base font-bold mb-1 flex items-center gap-2">
-            <span>⏳</span> Ideias Esperando por Você
-          </h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Ideias não estragam! Veja a pista de onde você parou e continue agora.</p>
+        <div class="p-5 rounded-2xl bg-white border border-slate-200">
+          <h2 class="text-base font-bold">⏳ Quero Continuar</h2>
+          <p class="text-xs text-slate-500">Veja onde você parou, onde guardou os materiais e qual o próximo passo.</p>
         </div>
-        <div id="continueList" class="space-y-3">
-          <!-- Populated by JS -->
-        </div>
+        <div id="continueList" class="space-y-3"></div>
       </section>
 
-      <!-- TAB 5: Baú das Ideias Esquecidas & Conquistas -->
-      <section id="panel-vault" class="hidden space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <!-- Baú das Ideias -->
-          <div class="p-6 rounded-2xl bg-[var(--card)] border border-[var(--card-border)] space-y-4">
-            <div class="flex items-center gap-3">
-              <span class="text-3xl">🗝️</span>
-              <div>
-                <h3 class="font-bold text-sm">Baú das Ideias Guardadas</h3>
-                <p class="text-xs text-[var(--muted-foreground)]">Ideias do futuro que você ainda não começou.</p>
-              </div>
-            </div>
-            <div class="space-y-2 text-xs">
-              <div class="p-3 rounded-xl bg-[var(--bg-page)] border border-[var(--card-border)] flex justify-between items-center">
-                <span>🚀 Foguete movido a refrigerante</span>
-                <span class="text-[10px] text-amber-500 font-bold">Guardada</span>
-              </div>
-              <div class="p-3 rounded-xl bg-[var(--bg-page)] border border-[var(--card-border)] flex justify-between items-center">
-                <span>🐱 Tradutor de Miados</span>
-                <span class="text-[10px] text-amber-500 font-bold">Guardada</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Sistema de Títulos -->
-          <div class="p-6 rounded-2xl bg-[var(--card)] border border-[var(--card-border)] space-y-4">
-            <div class="flex items-center gap-3">
-              <span class="text-3xl">🏆</span>
-              <div>
-                <h3 class="font-bold text-sm">Galeria de Títulos do Inventor</h3>
-                <p class="text-xs text-[var(--muted-foreground)]">Sem competição — celebre sua curiosidade!</p>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <div class="p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-2">
-                <span>💡</span> Explorador de Ideias
-              </div>
-              <div class="p-2.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 font-medium flex items-center gap-2">
-                <span>🎨</span> Mestre da Imaginação
-              </div>
-              <div class="p-2.5 rounded-xl border border-[var(--card-border)] bg-[var(--bg-page)] text-[var(--muted-foreground)] font-medium flex items-center gap-2 opacity-60">
-                <span>🔍</span> Pequeno Cientista
-              </div>
-              <div class="p-2.5 rounded-xl border border-[var(--card-border)] bg-[var(--bg-page)] text-[var(--muted-foreground)] font-medium flex items-center gap-2 opacity-60">
-                <span>⚙️</span> Inventor Criativo
-              </div>
-            </div>
-          </div>
+      <!-- TAB: Meu Mapa -->
+      <section id="panel-map" class="hidden space-y-4">
+        <div class="p-5 rounded-2xl bg-white border border-slate-200">
+          <h2 class="text-base font-bold">🗺️ Meu Mapa de Conexões</h2>
+          <p class="text-xs text-slate-500">Todas as relações entre suas criações. Você pode desfazer uma ligação sem apagar suas ideias.</p>
         </div>
+        <div id="connectionsList" class="space-y-3"></div>
       </section>
-
     </main>
 
-    <!-- PARENT MODE VIEW (ECA Digital / LGPD / Gerenciamento) -->
-    <section id="parentView" class="hidden space-y-6">
-      <div class="p-6 rounded-2xl bg-[var(--card)] border border-[var(--card-border)] shadow-sm space-y-6">
-        <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-4">
+    <!-- PARENT MODE (LGPD / ECA Digital / Ativação Pág. 80 / Exportação) -->
+    <section id="parentView" class="hidden space-y-5">
+      <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <h2 class="text-lg font-bold flex items-center gap-2 text-[var(--foreground)]">
-              <span>🛡️</span> Central do Responsável (THEO STUDIOS)
-            </h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Em conformidade com a LGPD (Art. 14) e ECA Digital (Lei nº 15.211/2025). Privacidade total por padrão.</p>
+            <h2 class="text-lg font-bold text-slate-900">🛡️ Área do Responsável (THEO STUDIOS)</h2>
+            <p class="text-xs text-slate-500">LGPD Art. 14 & ECA Digital (Lei nº 15.211/2025). Privacidade familiar por padrão.</p>
           </div>
-          <span class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">Ambiente Seguro</span>
+          <span class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">100% Privado</span>
         </div>
 
-        <!-- Ativação de Volume Físico -->
-        <div class="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 space-y-3">
-          <h3 class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Ativar Novo Diário Físico</h3>
-          <p class="text-xs text-[var(--muted-foreground)]">Cada exemplar impresso possui um código exclusivo protegido na contracapa ou encarte.</p>
-          <div class="flex gap-2">
-            <input type="text" placeholder="Ex: THEO-IDEAS-8942-XYZ" class="flex-1 px-3 py-2 rounded-xl bg-[var(--bg-page)] border border-[var(--card-border)] text-xs uppercase font-mono">
-            <button onclick="alert('Código validado! Volume 1 ativado com 12 meses de acesso Essencial.')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">
+        <!-- 1. Conta do Responsável -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">1. Conta do Responsável (Login Familiar)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600">Nome do Responsável</label>
+              <input id="guardianNameInput" type="text" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600">E-mail do Responsável</label>
+              <input id="guardianEmailInput" type="email" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs" />
+            </div>
+            <button onclick="saveGuardian()" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold hover:bg-slate-900">
+              Salvar Dados do Responsável
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Ativação do Código Secreto (Pág. 80) -->
+        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="text-xs font-bold text-indigo-700 uppercase tracking-wider">2. Ativar Exemplar Físico (Código da Página 80)</h3>
+            <span class="text-[11px] text-indigo-600 font-semibold">Teste com: <code class="bg-white px-1.5 py-0.5 rounded border">THEO-IDEAS-2026-VOL1</code></span>
+          </div>
+          <p class="text-xs text-slate-600">
+            Cada livro físico adiciona 1 volume e garante <strong>12 meses de uso Essencial</strong> + <strong>12 meses para consulta e exportação</strong>. Na recompra, o prazo passa a ser o maior entre o atual e +12 meses a partir da nova ativação.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <input id="volumeCodeInput" type="text" placeholder="Ex: THEO-IDEAS-2026-VOL1" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-white border border-indigo-200 text-xs uppercase font-mono">
+            <button onclick="activateVolumeCode()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">
               Ativar Volume
             </button>
           </div>
+          <div id="volumeStatusBox" class="text-xs text-slate-700 bg-white p-3 rounded-lg border border-indigo-100"></div>
         </div>
 
-        <!-- Políticas & Garantias -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--bg-page)] space-y-1">
-            <strong class="block text-[var(--foreground)]">🚫 Sem Publicidade</strong>
-            <p class="text-[var(--muted-foreground)]">Sem anúncios, sem rastreamento comportamental nem perfilamento comercial infantil.</p>
+        <!-- 3. Perfis Infantis (Sem e-mail próprio) -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">3. Perfis Infantis (Sem E-mail Próprio)</h3>
+            <button onclick="addChildProfilePrompt()" class="text-xs font-bold text-indigo-600 hover:underline">+ Novo Perfil</button>
           </div>
-          <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--bg-page)] space-y-1">
-            <strong class="block text-[var(--foreground)]">📦 Exportação Completa</strong>
-            <p class="text-[var(--muted-foreground)]">Baixe a qualquer momento um arquivo PDF + imagens e áudios de todas as criações.</p>
-          </div>
-          <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--bg-page)] space-y-1">
-            <strong class="block text-[var(--foreground)]">⏳ Tempo Sem Pressão</strong>
-            <p class="text-[var(--muted-foreground)]">Sem contadores diários ou streaks. A criança volta quando tiver inspiração real.</p>
-          </div>
+          <div id="profilesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
 
-        <!-- Ações do Responsável -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--card-border)]">
-          <div class="text-xs text-[var(--muted-foreground)]">
-            Perfil ativo: <strong>Theo (Inventor)</strong> • 12 meses de uso Essencial ativo
-          </div>
-          <div class="flex gap-2">
-            <button onclick="exportFamilyData()" class="px-4 py-2 rounded-xl bg-[var(--bg-page)] border border-[var(--card-border)] text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
-              📥 Baixar Cópia (Backup / PDF)
+        <!-- 4. Exportação Real & Exclusão -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportPDF()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">
+              🖨️ Gerar PDF Imprimível (Backup)
             </button>
-            <button onclick="setMode('kid')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">
-              Voltar ao Diário da Criança
+            <button onclick="exportJSON()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-100">
+              📦 Baixar Dados + Relações (JSON)
             </button>
           </div>
+          <button onclick="setMode('kid')" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-300">
+            Voltar ao Espaço da Criança
+          </button>
         </div>
       </div>
     </section>
-
   </div>
 
-  <script>
-    // Mock Data Store
-    let ideas = [
-      {
-        id: 1,
-        title: "Robô Apanhador de Meias",
-        page: 6,
-        type: "🤖 Invenção",
-        desc: "Ele usa esteiras de borracha, tem um braço magnético de brinquedo e avisa quando encontra o par perfeito.",
-        nextStep: "Fazer um rascunho com canetinha e testar com 2 caixas.",
-        status: "🛠️ Estou construindo",
-        date: "Ontem"
-      },
-      {
-        id: 2,
-        title: "Castelo de Papelão e Armadilhas",
-        page: 14,
-        type: "📖 História",
-        desc: "Uma fortaleza que esconde passagens secretas atrás de quadros que giram.",
-        nextStep: "Desenhar o mapa do piso secreto.",
-        status: "📝 Estou planejando",
-        date: "2 dias atrás"
-      },
-      {
-        id: 3,
-        title: "Detector de Monstros no Armário",
-        page: 22,
-        type: "🧪 Experiência",
-        desc: "Uma lanterna com filtro azul que acende se houver poeira mágica suspeita.",
-        nextStep: "Achar uma lanterna velha e papel celofane azul.",
-        status: "💡 Tive a ideia",
-        date: "Semana passada"
-      }
-    ];
+  <!-- Modal: Quem pode ver minhas ideias? -->
+  <div id="privacyModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-900">👀 Quem pode ver minhas ideias?</h3>
+        <button onclick="closePrivacyModal()" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
+        <p>Suas ideias ficam guardadas em um lugar <strong>secreto e particular da sua família</strong>.</p>
+        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-900">
+          <strong>Adulto responsável autorizado:</strong><br>
+          <span id="modalGuardianInfo"></span>
+        </div>
+        <p>Nenhuma pessoa de fora, nenhum desconhecido e nenhuma propaganda consegue ver os seus desenhos ou áudios.</p>
+      </div>
+      <button onclick="closePrivacyModal()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Entendi!</button>
+    </div>
+  </div>
 
+  <!-- Área Exclusiva de Impressão / Exportação PDF -->
+  <div id="printContainer" class="print-only p-8 space-y-6"></div>
+
+  <script>
+    // Registrar Service Worker PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Monitorar rede
+    function updateNetworkStatus() {
+      const badge = document.getElementById('networkBadge');
+      const banner = document.getElementById('offlineBanner');
+      if (navigator.onLine) {
+        badge.className = "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold";
+        badge.innerText = "● Online";
+        banner.classList.add('hidden');
+      } else {
+        badge.className = "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold";
+        badge.innerText = "● Offline (Local)";
+        banner.classList.remove('hidden');
+      }
+    }
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+    updateNetworkStatus();
+
+    // Estado inicial persistido
+    const DEFAULT_STATE = {
+      guardian: { name: "Responsável da Família", email: "familia@theostudios.com.br" },
+      activeProfileId: "p_theo",
+      profiles: [
+        {
+          id: "p_theo",
+          nickname: "Theo",
+          avatar: "🚀",
+          volumes: [{ number: 1, code: "THEO-IDEAS-DEMO-0001", activatedAt: "2026-11-28" }],
+          essentialExpiresAt: "2027-11-28",
+          hostingExpiresAt: "2028-11-28"
+        }
+      ],
+      usedCodes: ["THEO-IDEAS-DEMO-0001"],
+      ideas: [
+        {
+          id: "i1", profileId: "p_theo", volume: 1, page: 6,
+          title: "Robô Apanhador de Meias", type: "🤖 Invenção",
+          desc: "Usa esteiras de borracha e um braço magnético para achar meias perdidas.",
+          materials: "Caixa de papelão e fita crepe no armário",
+          nextStep: "Desenhar o painel de controle na página 7.",
+          status: "🛠️ Estou construindo", photo: null, createdAt: "2026-11-27"
+        },
+        {
+          id: "i2", profileId: "p_theo", volume: 1, page: 14,
+          title: "Castelo de Papelão", type: "📖 História",
+          desc: "Uma fortaleza cheia de passagens secretas atrás dos quadros.",
+          materials: "Caixas grandes na garagem",
+          nextStep: "Desenhar o mapa do subsolo.",
+          status: "📝 Estou planejando", photo: null, createdAt: "2026-11-28"
+        },
+        {
+          id: "i3", profileId: "p_theo", volume: 1, page: 18,
+          title: "Jogo de Pistas Secretas", type: "🎮 Jogo",
+          desc: "Cartas com charadas para esconder pela casa.",
+          materials: "Cartolina e canetinhas na escrivaninha",
+          nextStep: "Escrever 4 pistas rimadas.",
+          status: "💡 Tive a ideia", photo: null, createdAt: "2026-11-28"
+        }
+      ],
+      connections: [
+        {
+          id: "c1", profileId: "p_theo",
+          sourceId: "i2", targetId: "i3",
+          type: "combina_com",
+          detail: "As passagens do castelo podem esconder as cartas do jogo de pistas."
+        }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem('theo_diario_mvp_v1') || 'null') || DEFAULT_STATE;
     let selectedType = "🤖 Invenção";
-    let isRecording = false;
+    let pendingPhotoBase64 = null;
+
+    function persist() {
+      localStorage.setItem('theo_diario_mvp_v1', JSON.stringify(state));
+    }
+
+    function getActiveProfile() {
+      return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0];
+    }
+
+    function renderHeader() {
+      const p = getActiveProfile();
+      document.getElementById('activeAvatar').innerText = p.avatar;
+      const volCount = p.volumes.length;
+      document.getElementById('headerSubtitle').innerText = `Perfil: ${p.nickname} • ${volCount} Volume(s) ativo(s) • Essencial até ${formatDateBR(p.essentialExpiresAt)}`;
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
 
     function renderIdeas() {
+      const p = getActiveProfile();
+      const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+      const fType = document.getElementById('filterType')?.value || '';
+
+      const profileIdeas = state.ideas.filter(i => i.profileId === p.id);
+      document.getElementById('ideasCount').innerText = profileIdeas.length;
+
+      const filtered = profileIdeas.filter(i => {
+        const matchQ = !q || i.title.toLowerCase().includes(q) || (i.desc || '').toLowerCase().includes(q) || (i.page && String(i.page).includes(q));
+        const matchT = !fType || i.type === fType;
+        return matchQ && matchT;
+      });
+
       const list = document.getElementById('ideasList');
-      const continueList = document.getElementById('continueList');
-      const countEl = document.getElementById('ideasCount');
-      if (countEl) countEl.innerText = ideas.length;
-
-      list.innerHTML = ideas.map(idea => `
-        <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--card-border)] shadow-sm hover:border-indigo-400 transition flex flex-col justify-between space-y-3">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 font-medium">${idea.type}</span>
-              ${idea.page ? `<span class="text-[11px] font-mono font-bold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-md">Pág. ${idea.page}</span>` : ''}
-            </div>
-            <h3 class="font-bold text-sm text-[var(--foreground)]">${idea.title}</h3>
-            <p class="text-xs text-[var(--muted-foreground)] mt-1.5 line-clamp-3">${idea.desc}</p>
-          </div>
-          
-          <div class="pt-3 border-t border-[var(--card-border)] space-y-1.5">
-            <div class="text-[11px] text-[var(--muted-foreground)] flex items-center justify-between">
-              <span>Status:</span>
-              <strong class="text-[var(--foreground)]">${idea.status}</strong>
-            </div>
-            ${idea.nextStep ? `
-              <div class="text-[11px] p-2 rounded-lg bg-[var(--bg-page)] text-[var(--foreground)] border border-[var(--card-border)]">
-                📍 <strong>Próximo passo:</strong> ${idea.nextStep}
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="col-span-full p-8 text-center rounded-2xl bg-white border border-slate-200 text-xs text-slate-500">Nenhuma ideia encontrada. Clique em <strong>"Guardar uma ideia"</strong> para começar!</div>`;
+      } else {
+        list.innerHTML = filtered.map(idea => `
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">${idea.type}</span>
+                <span class="text-[11px] font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">
+                  ${idea.page ? `Vol. ${idea.volume || 1} • Pág. ${idea.page}` : 'Digital'}
+                </span>
               </div>
-            ` : ''}
+              ${idea.photo ? `<img src="${idea.photo}" class="w-full h-32 object-cover rounded-xl border border-slate-100" />` : ''}
+              <h3 class="font-bold text-sm text-slate-900">${idea.title}</h3>
+              <p class="text-xs text-slate-600 line-clamp-3">${idea.desc || 'Registro rápido salvo — complete quando quiser!'}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-500">${idea.status}</span>
+                <button onclick="deleteIdeaSafe('${idea.id}')" class="text-rose-500 hover:text-rose-700 font-semibold">Excluir</button>
+              </div>
+              ${idea.nextStep ? `<div class="text-[11px] p-2 rounded-lg bg-slate-50 border border-slate-100 text-slate-700">📍 <strong>Próximo:</strong> ${idea.nextStep}</div>` : ''}
+            </div>
           </div>
-        </div>
-      `).join('');
+        `).join('');
+      }
 
-      continueList.innerHTML = ideas.map(idea => `
-        <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--card-border)] flex items-center justify-between gap-4">
+      // Atualizar selects de conexão
+      const opts = profileIdeas.map(i => `<option value="${i.id}">${i.title} ${i.page ? `(Pág. ${i.page})` : ''}</option>`).join('');
+      document.getElementById('selectIdea1').innerHTML = opts;
+      document.getElementById('selectIdea2').innerHTML = opts;
+      if (profileIdeas.length > 1) document.getElementById('selectIdea2').selectedIndex = 1;
+
+      renderContinue(profileIdeas);
+      renderConnections(profileIdeas);
+    }
+
+    function renderContinue(profileIdeas) {
+      const container = document.getElementById('continueList');
+      const active = profileIdeas.filter(i => i.status !== '🏆 Consegui!');
+      if (active.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center rounded-2xl bg-white border border-slate-200 text-xs text-slate-500">Todos os seus projetos estão concluídos!</div>`;
+        return;
+      }
+      container.innerHTML = active.map(i => `
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-4">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
-              <span class="font-bold text-xs">${idea.title}</span>
-              ${idea.page ? `<span class="text-[10px] text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded">Pág. ${idea.page}</span>` : ''}
+              <span class="font-bold text-sm text-slate-900">${i.title}</span>
+              ${i.page ? `<span class="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded font-semibold">Vol. ${i.volume || 1} • Pág. ${i.page}</span>` : ''}
             </div>
-            <p class="text-xs text-[var(--muted-foreground)]">Onde parei: "${idea.nextStep || 'Pensando no próximo passo...'}"</p>
+            <p class="text-xs text-slate-600">📍 <strong>Próximo passo:</strong> ${i.nextStep || 'Abrir o diário e observar o desenho'}</p>
+            ${i.materials ? `<p class="text-xs text-slate-500">📦 <strong>Materiais:</strong> ${i.materials}</p>` : ''}
           </div>
-          <button onclick="alert('Retomando projeto: ${idea.title}! Abra seu diário na página ${idea.page || 'livre'}.')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold whitespace-nowrap">
-            Continuar Agora 🚀
+          <button onclick="markDone('${i.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">
+            🏆 Marcar como Consegui!
           </button>
         </div>
       `).join('');
     }
 
+    function renderConnections(profileIdeas) {
+      const p = getActiveProfile();
+      const conns = state.connections.filter(c => c.profileId === p.id);
+      const container = document.getElementById('connectionsList');
+      if (conns.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center rounded-2xl bg-white border border-slate-200 text-xs text-slate-500">Você ainda não conectou ideias. Use a aba "🧬 Juntar ideias"!</div>`;
+        return;
+      }
+      container.innerHTML = conns.map(c => {
+        const s = profileIdeas.find(i => i.id === c.sourceId);
+        const t = profileIdeas.find(i => i.id === c.targetId);
+        const label = c.type === 'deu_origem_a' ? '💥 Deu origem a' : '🔗 Combina com';
+        return `
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1 text-xs">
+              <span class="font-bold text-indigo-600">${label}</span>
+              <div class="text-sm font-bold text-slate-900">
+                ${s ? s.title : '(Ideia removida)'} <span class="text-slate-400">↔</span> ${t ? t.title : '(Ideia removida)'}
+              </div>
+              ${c.detail ? `<p class="text-slate-600">Detalhe: "${c.detail}"</p>` : ''}
+            </div>
+            <button onclick="removeConnection('${c.id}')" class="text-xs text-rose-500 font-semibold hover:underline">Desfazer ligação</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handlePhotoPreview(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        alert('A foto deve ter no máximo 5 MB.');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingPhotoBase64 = reader.result;
+        const img = document.getElementById('photoPreview');
+        img.src = pendingPhotoBase64;
+        img.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function selectType(t) {
+      selectedType = t;
+      document.querySelectorAll('.type-opt').forEach(btn => {
+        if (btn.innerText.includes(t.split(' ')[1])) {
+          btn.className = "type-opt p-2.5 rounded-xl border border-indigo-600 bg-indigo-50 text-indigo-700 text-xs text-center font-semibold";
+        } else {
+          btn.className = "type-opt p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-center font-semibold";
+        }
+      });
+    }
+
+    function saveIdea() {
+      const p = getActiveProfile();
+      const pageVal = document.getElementById('inputPage').value ? parseInt(document.getElementById('inputPage').value) : null;
+      const rawTitle = document.getElementById('inputTitle').value.trim();
+      const title = rawTitle || (pageVal ? `Minha ideia da página ${pageVal}` : 'Minha ideia digital');
+      const desc = document.getElementById('inputDesc').value.trim();
+      const materials = document.getElementById('inputMaterials').value.trim();
+      const nextStep = document.getElementById('inputNextStep').value.trim();
+      const status = document.getElementById('inputStatus').value;
+
+      state.ideas.unshift({
+        id: 'i_' + Date.now(),
+        profileId: p.id,
+        volume: pageVal ? p.volumes[p.volumes.length - 1].number : null,
+        page: pageVal,
+        title,
+        type: selectedType,
+        desc,
+        materials,
+        nextStep,
+        status,
+        photo: pendingPhotoBase64,
+        createdAt: new Date().toISOString().slice(0, 10)
+      });
+      persist();
+      pendingPhotoBase64 = null;
+      document.getElementById('photoPreview').classList.add('hidden');
+      document.getElementById('inputTitle').value = '';
+      document.getElementById('inputPage').value = '';
+      document.getElementById('inputDesc').value = '';
+      document.getElementById('inputMaterials').value = '';
+      document.getElementById('inputNextStep').value = '';
+      renderIdeas();
+      switchTab('ideas');
+    }
+
+    function connectIdeas() {
+      const p = getActiveProfile();
+      const id1 = document.getElementById('selectIdea1').value;
+      const id2 = document.getElementById('selectIdea2').value;
+      if (!id1 || !id2 || id1 === id2) {
+        alert('Escolha duas ideias diferentes para juntar!');
+        return;
+      }
+      const relType = document.querySelector('input[name="relType"]:checked').value;
+      const detail = document.getElementById('inputFusionDetail').value.trim();
+
+      if (relType === 'deu_origem_a') {
+        const newTitle = document.getElementById('inputFusionTitle').value.trim() || 'Nova Ideia Combinada';
+        const newId = 'i_' + Date.now();
+        state.ideas.unshift({
+          id: newId,
+          profileId: p.id,
+          volume: null,
+          page: null,
+          title: newTitle,
+          type: "🌟 Algo Maluco",
+          desc: detail ? `Combinação criada a partir de duas ideias: ${detail}` : 'Criada no Laboratório de Fusão mantendo as origens intactas.',
+          materials: '',
+          nextStep: 'Desenhar o primeiro rascunho dessa combinação.',
+          status: '💡 Tive a ideia',
+          photo: null,
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+        state.connections.unshift({ id: 'c_' + Date.now() + 'a', profileId: p.id, sourceId: id1, targetId: newId, type: 'deu_origem_a', detail });
+        state.connections.unshift({ id: 'c_' + Date.now() + 'b', profileId: p.id, sourceId: id2, targetId: newId, type: 'deu_origem_a', detail });
+      } else {
+        state.connections.unshift({ id: 'c_' + Date.now(), profileId: p.id, sourceId: id1, targetId: id2, type: 'combina_com', detail });
+      }
+
+      persist();
+      document.getElementById('inputFusionDetail').value = '';
+      document.getElementById('inputFusionTitle').value = '';
+      renderIdeas();
+      switchTab('map');
+    }
+
+    function deleteIdeaSafe(id) {
+      if (!confirm('Tem certeza? Isso apaga apenas esta ideia. Outras criações conectadas a ela continuarão salvas.')) return;
+      state.ideas = state.ideas.filter(i => i.id !== id);
+      state.connections = state.connections.filter(c => c.sourceId !== id && c.targetId !== id);
+      persist();
+      renderIdeas();
+    }
+
+    function removeConnection(cid) {
+      state.connections = state.connections.filter(c => c.id !== cid);
+      persist();
+      renderIdeas();
+    }
+
+    function markDone(id) {
+      const idea = state.ideas.find(i => i.id === id);
+      if (idea) idea.status = '🏆 Consegui!';
+      persist();
+      renderIdeas();
+    }
+
+    // Responsável: Ativação de Código & Perfis
+    function renderParentArea() {
+      document.getElementById('guardianNameInput').value = state.guardian.name;
+      document.getElementById('guardianEmailInput').value = state.guardian.email;
+      const p = getActiveProfile();
+      document.getElementById('volumeStatusBox').innerHTML = `
+        <strong>Perfil ativo:</strong> ${p.nickname} (${p.avatar})<br>
+        <strong>Volumes ativados:</strong> ${p.volumes.map(v => `Vol. ${v.number} (${v.code})`).join(', ')}<br>
+        <strong>Uso Essencial completo até:</strong> ${formatDateBR(p.essentialExpiresAt)}<br>
+        <strong>Consulta e exportação garantidas até:</strong> ${formatDateBR(p.hostingExpiresAt)}
+      `;
+
+      document.getElementById('profilesList').innerHTML = state.profiles.map(prof => `
+        <div class="p-3 rounded-xl bg-white border ${prof.id === p.id ? 'border-indigo-600' : 'border-slate-200'} flex items-center justify-between">
+          <div>
+            <span class="text-sm font-bold">${prof.avatar} ${prof.nickname}</span>
+            <span class="text-[11px] text-slate-500 block">Essencial até ${formatDateBR(prof.essentialExpiresAt)}</span>
+          </div>
+          <button onclick="switchProfile('${prof.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${prof.id === p.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">
+            ${prof.id === p.id ? 'Ativo' : 'Selecionar'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function saveGuardian() {
+      state.guardian.name = document.getElementById('guardianNameInput').value.trim() || 'Responsável';
+      state.guardian.email = document.getElementById('guardianEmailInput').value.trim() || 'familia@theostudios.com.br';
+      persist();
+      alert('Dados do responsável atualizados!');
+    }
+
+    function activateVolumeCode() {
+      const code = document.getElementById('volumeCodeInput').value.trim().toUpperCase();
+      if (!code || code.length < 8) {
+        alert('Digite um código válido da Página 80.');
+        return;
+      }
+      if (state.usedCodes.includes(code)) {
+        alert('Este código já foi ativado anteriormente. Por segurança, códigos usados não exibem dados de outra família.');
+        return;
+      }
+      const p = getActiveProfile();
+      const today = new Date();
+      const plus12 = new Date(today);
+      plus12.setFullYear(plus12.getFullYear() + 1);
+      const currentExp = p.essentialExpiresAt ? new Date(p.essentialExpiresAt) : today;
+      const newEssential = plus12 > currentExp ? plus12 : currentExp;
+      const newHosting = new Date(newEssential);
+      newHosting.setFullYear(newHosting.getFullYear() + 1);
+
+      p.volumes.push({ number: p.volumes.length + 1, code, activatedAt: today.toISOString().slice(0, 10) });
+      p.essentialExpiresAt = newEssential.toISOString().slice(0, 10);
+      p.hostingExpiresAt = newHosting.toISOString().slice(0, 10);
+      state.usedCodes.push(code);
+      persist();
+      document.getElementById('volumeCodeInput').value = '';
+      renderHeader();
+      renderParentArea();
+      alert(`Volume ${p.volumes.length} ativado para ${p.nickname}! Uso Essencial válido até ${formatDateBR(p.essentialExpiresAt)}.`);
+    }
+
+    function addChildProfilePrompt() {
+      const name = prompt('Apelido da criança (não precisa de e-mail):');
+      if (!name || !name.trim()) return;
+      const today = new Date().toISOString().slice(0, 10);
+      state.profiles.push({
+        id: 'p_' + Date.now(),
+        nickname: name.trim(),
+        avatar: '🎨',
+        volumes: [],
+        essentialExpiresAt: today,
+        hostingExpiresAt: today
+      });
+      persist();
+      renderParentArea();
+    }
+
+    function switchProfile(pid) {
+      state.activeProfileId = pid;
+      persist();
+      renderHeader();
+      renderIdeas();
+      renderParentArea();
+    }
+
+    // Exportação Real: JSON + PDF Imprimível
+    function exportJSON() {
+      const p = getActiveProfile();
+      const data = {
+        exportedAt: new Date().toISOString(),
+        guardian: state.guardian,
+        profile: p,
+        ideas: state.ideas.filter(i => i.profileId === p.id),
+        connections: state.connections.filter(c => c.profileId === p.id)
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `diario-de-ideias-${p.nickname.toLowerCase()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportPDF() {
+      const p = getActiveProfile();
+      const ideas = state.ideas.filter(i => i.profileId === p.id);
+      const conns = state.connections.filter(c => c.profileId === p.id);
+      document.getElementById('printContainer').innerHTML = `
+        <h1 style="font-size:24px;font-weight:800;margin-bottom:4px;">Diário de Ideias — THEO STUDIOS</h1>
+        <p style="font-size:12px;color:#475569;margin-bottom:20px;">Exportação Familiar • Perfil: ${p.nickname} • Responsável: ${state.guardian.name} (${state.guardian.email})</p>
+        <h2 style="font-size:16px;font-weight:700;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">Índice de Criações (${ideas.length})</h2>
+        ${ideas.map(i => `
+          <div style="border:1px solid #e2e8f0;padding:12px;border-radius:8px;margin-top:10px;page-break-inside:avoid;">
+            <div style="font-size:14px;font-weight:700;">${i.title} <span style="font-size:11px;font-weight:400;">(${i.type} ${i.page ? `• Vol. ${i.volume || 1}, Pág. ${i.page}` : '• Digital'})</span></div>
+            <p style="font-size:12px;margin:6px 0;">${i.desc || ''}</p>
+            <div style="font-size:11px;color:#334155;">Status: ${i.status} | Próximo passo: ${i.nextStep || '—'} | Materiais: ${i.materials || '—'}</div>
+          </div>
+        `).join('')}
+        <h2 style="font-size:16px;font-weight:700;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin-top:24px;">Mapa de Conexões (${conns.length})</h2>
+        ${conns.map(c => {
+          const s = ideas.find(i => i.id === c.sourceId);
+          const t = ideas.find(i => i.id === c.targetId);
+          return `<p style="font-size:12px;margin-top:6px;">• ${s ? s.title : '?'} <strong>[${c.type === 'deu_origem_a' ? 'deu origem a' : 'combina com'}]</strong> ${t ? t.title : '?'} — ${c.detail || ''}</p>`;
+        }).join('')}
+      `;
+      window.print();
+    }
+
+    function openPrivacyModal() {
+      document.getElementById('modalGuardianInfo').innerText = `${state.guardian.name} (${state.guardian.email})`;
+      document.getElementById('privacyModal').classList.remove('hidden');
+    }
+    function closePrivacyModal() {
+      document.getElementById('privacyModal').classList.add('hidden');
+    }
+
     function switchTab(tabId) {
-      ['ideas', 'new', 'connect', 'continue', 'vault'].forEach(t => {
+      ['ideas', 'new', 'connect', 'continue', 'map'].forEach(t => {
         const panel = document.getElementById(`panel-${t}`);
-        const tabBtn = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
         if (t === tabId) {
           panel.classList.remove('hidden');
-          tabBtn.className = "tab-btn px-4 py-2 rounded-xl bg-indigo-600 text-white shadow-sm whitespace-nowrap";
+          btn.className = t === 'new'
+            ? "px-4 py-2.5 rounded-xl bg-emerald-600 text-white shadow-sm whitespace-nowrap"
+            : "px-4 py-2.5 rounded-xl bg-indigo-600 text-white shadow-sm whitespace-nowrap";
         } else {
           panel.classList.add('hidden');
-          tabBtn.className = "tab-btn px-4 py-2 rounded-xl bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap";
+          btn.className = t === 'new'
+            ? "px-4 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap"
+            : "px-4 py-2.5 rounded-xl bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 whitespace-nowrap";
         }
       });
     }
@@ -451,87 +827,17 @@
         document.getElementById('kidView').classList.remove('hidden');
         document.getElementById('parentView').classList.add('hidden');
         document.getElementById('btnKidMode').className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition";
-        document.getElementById('btnParentMode').className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition";
+        document.getElementById('btnParentMode').className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition";
       } else {
+        renderParentArea();
         document.getElementById('kidView').classList.add('hidden');
         document.getElementById('parentView').classList.remove('hidden');
         document.getElementById('btnParentMode').className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition";
-        document.getElementById('btnKidMode').className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition";
+        document.getElementById('btnKidMode').className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition";
       }
     }
 
-    function selectType(t) {
-      selectedType = t;
-      document.querySelectorAll('.type-opt').forEach(btn => {
-        if (btn.innerText.includes(t.replace(/[^\w\sÀ-ÿ]/gi, '').trim())) {
-          btn.classList.add('border-indigo-600', 'bg-indigo-50', 'dark:bg-indigo-950/30', 'text-indigo-600');
-        } else {
-          btn.classList.remove('border-indigo-600', 'bg-indigo-50', 'dark:bg-indigo-950/30', 'text-indigo-600');
-        }
-      });
-    }
-
-    function simulateVoiceRecord() {
-      const btn = document.getElementById('voiceText');
-      if (!isRecording) {
-        isRecording = true;
-        btn.innerText = "Gravando... Fale agora! (Clique para parar)";
-      } else {
-        isRecording = false;
-        btn.innerText = "✅ Áudio gravado (18 seg)! Ouvir de novo";
-      }
-    }
-
-    function saveIdea() {
-      const title = document.getElementById('inputTitle').value.trim() || "Minha Nova Invenção";
-      const page = document.getElementById('inputPage').value ? parseInt(document.getElementById('inputPage').value) : null;
-      const desc = document.getElementById('inputDesc').value.trim() || "Uma ideia muito especial que surgiu na minha cabeça.";
-      const nextStep = document.getElementById('inputNextStep').value.trim() || "Planejar os materiais.";
-      const status = document.getElementById('inputStatus').value;
-
-      ideas.unshift({
-        id: Date.now(),
-        title,
-        page,
-        type: selectedType,
-        desc,
-        nextStep,
-        status,
-        date: "Hoje"
-      });
-
-      renderIdeas();
-      document.getElementById('inputTitle').value = '';
-      document.getElementById('inputPage').value = '';
-      document.getElementById('inputDesc').value = '';
-      document.getElementById('inputNextStep').value = '';
-      
-      alert(`Parabéns, Inventor! A ideia "${title}" foi guardada com sucesso.`);
-      switchTab('ideas');
-    }
-
-    function fuseIdeas() {
-      const desc = document.getElementById('inputFusionDesc').value.trim() || "Castelo Labirinto com Armadilhas Sonoras";
-      ideas.unshift({
-        id: Date.now(),
-        title: "Super Invenção Combinada: " + desc,
-        page: null,
-        type: "🌟 Fusão Especial",
-        desc: "Combinação entre duas ideias anteriores! Gerou um novo projeto sem apagar as origens.",
-        nextStep: "Desenhar o primeiro protótipo no Laboratório Secreto.",
-        status: "💡 Tive a ideia",
-        date: "Hoje"
-      });
-      renderIdeas();
-      alert("Super Ideia Combinada criada com sucesso! Veja no seu diário.");
-      switchTab('ideas');
-    }
-
-    function exportFamilyData() {
-      alert("Gerando pacote familiar: PDF de backup com fichas, transcrições e imagens para guardar para sempre!");
-    }
-
-    // Init
+    renderHeader();
     renderIdeas();
   </script>
 </body>
